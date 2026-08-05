@@ -1,0 +1,17 @@
+package main
+
+import (
+	"log"
+	"net/http"
+	"forum/handlers"
+)
+func main() {
+	mux:=http.NewServeMux()
+	mux.HandleFunc("/", handlers.HomeHandler)
+   srv := http.Server{
+	Addr: ":8080",
+	Handler: mux,
+   }
+   log.Println("listening on :8080")
+   srv.ListenAndServe()
+}	

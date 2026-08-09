@@ -6,18 +6,44 @@
     <title>Forum</title>
 </head>
 <body>
+
     <h1>Posts</h1>
-    {{if .Posts}}
-        {{range .Posts}}
+
+    <!-- زر إنشاء بوست -->
+    <a href="/create-post">➕ Create New Post</a>
+
+    <hr>
+
+    {{if .}}
+        {{range .}}
             <article style="border:1px solid #ccc; padding:10px; margin:10px 0;">
-                <h2>{{.Title}}</h2>
+                
+                <!-- العنوان قابل للضغط -->
+                <h2>
+                    <a href="/post?id={{.ID}}">
+                        {{.Title}}
+                    </a>
+                </h2>
+
                 <p>{{.Body}}</p>
-                <div>Category: {{.CategoryName}}</div>
-                <div>Likes: {{.Likes}} | Dislikes: {{.Dislikes}}</div>
+
+                <div><b>By:</b> {{.Username}}</div>
+
+                <!-- (اختياري) لو عندك category -->
+                {{if .CategoryName}}
+                    <div><b>Category:</b> {{.CategoryName}}</div>
+                {{end}}
+
+                <!-- (شغل Person C) -->
+                <div>
+                    👍 {{.Likes}} | 👎 {{.Dislikes}}
+                </div>
+
             </article>
         {{end}}
     {{else}}
         <p>No posts found.</p>
     {{end}}
+
 </body>
 </html>

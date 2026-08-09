@@ -36,6 +36,9 @@ func main() {
 	mux.HandleFunc("/protected", handlers.Whoami)
 	mux.HandleFunc("/posts/", handlers.PostReactionHandler)
 	mux.HandleFunc("/comments/", handlers.CommentReactionHandler)
+	mux.HandleFunc("/comment", handlers.AddCommentHandler)
+	mux.HandleFunc("/create-post", handlers.CreatePostHandler)
+	mux.HandleFunc("/post", handlers.ViewPostHandler)
 	mux.HandleFunc("/category/", handlers.CategoryPostsHandler)
 	mux.HandleFunc("/my-posts", auth.RequireAuth(func(w http.ResponseWriter, r *http.Request, user *auth.SessionUser) {
 		handlers.MyPostsHandler(w, r, user)

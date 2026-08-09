@@ -1,0 +1,20 @@
+<h1>{{.Post.Title}}</h1>
+<p>{{.Post.Body}}</p>
+
+<div>
+  👍 {{.Post.Likes}} | 👎 {{.Post.Dislikes}}
+</div>
+
+<hr>
+
+<h2>Comments</h2>
+
+{{range .Comments}}
+  <p>{{.Body}}</p>
+{{end}}
+
+<form method="POST" action="/comment">
+  <input type="hidden" name="post_id" value="{{.Post.ID}}">
+  <textarea name="content"></textarea>
+  <button>Send</button>
+</form>

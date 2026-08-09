@@ -1,0 +1,167 @@
+package handlers
+
+import (
+	"html/template"
+	"net/http"
+	"strconv"
+
+	"forum/auth"
+	"forum/db"
+	"forum/models"
+)
+
+var tmpl = template.Must(template.ParseGlob("templates/*.html"))
+
+/*
+========================
+CREATE POST
+========================
+*/
+func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
+	user, err := auth.GetUserFromSession(r)
+	if err != nil {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	if r.Method == http.MethodGet {
+		rows, err := dbConn.Query("SELECT id, name FROM categories")
+		if err != nil {
+			http.Error(w, "DB error", http.StatusInternalServerError)
+			return
+		}
+		defer rows.Close()
+
+		var cats []models.Category
+
+		for rows.Next() {
+			var c models.Category
+
+			if err := rows.Scan(&c.CatID, &c.Name); err != nil {
+				http.Error(w, "DB error", http.StatusInternalServerError)
+				return
+			}
+
+			cats = append(cats, c)
+		}
+
+		if err := rows.Err(); err != nil {
+			http.Error(w, "DB error", http.StatusInternalServerError)
+			return
+		}
+
+		tmpl.ExecuteTemplate(w, "create_post.html", cats)
+		return
+	}
+
+	if r.Method == http.MethodPost {
+		title := r.FormValue("title")
+		body := r.FormValue("body")
+		catID := r.FormValue("category")
+
+		if title == "" || body == "" || catID == "" {
+			http.Error(w, "Missing fields", http.StatusBadRequest)
+			return
+		}
+
+		catInt, err := strconv.Atoi(catID)
+		if err != nil {
+			http.Error(w, "Invalid category", http.StatusBadRequest)
+			return
+		}
+
+		_, err = dbConn.Exec(`
+			INSERT INTO posts (user_id, title, body, category_id)
+			VALUES (?, ?, ?, ?)
+		`, user.UserID, title, body, catInt)
+
+		if err != nil {
+			http.Error(w, "Insert error", http.StatusInternalServerError)
+			return
+		}
+
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+	}
+}
+
+/*
+========================
+VIEW POST + COMMENTS
+========================
+*/
+func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
+	idStr := r.URL.Query().Get("id")
+
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, "Invalid post ID", http.StatusBadRequest)
+		return
+	}
+
+	posts, err := db.ListPosts(dbConn)
+	if err != nil {
+		http.Error(w, "DB error", http.StatusInternalServerError)
+		return
+	}
+
+	var post models.Post
+
+	for _, p := range posts {
+		if p.ID == id {
+			post = p
+			break
+		}
+	}
+
+	if post.ID == 0 {
+		http.Error(w, "Post not found", http.StatusNotFound)
+		return
+	}
+
+	rows, err := dbConn.Query(`
+		SELECT id, post_id, user_id, body, created_at
+		FROM comments
+		WHERE post_id = ?
+		ORDER BY created_at ASC
+	`, id)
+
+	if err != nil {
+		http.Error(w, "DB error", http.StatusInternalServerError)
+		return
+	}
+	defer rows.Close()
+
+	var comments []models.Comment
+
+	for rows.Next() {
+		var c models.Comment
+
+		if err := rows.Scan(
+			&c.ID,
+			&c.PostID,
+			&c.UserID,
+			&c.Body,
+			&c.CreatedAt,
+		); err != nil {
+			http.Error(w, "DB error", http.StatusInternalServerError)
+			return
+		}
+
+		comments = append(comments, c)
+	}
+
+	if err := rows.Err(); err != nil {
+		http.Error(w, "DB error", http.StatusInternalServerError)
+		return
+	}
+
+	data := struct {
+		Post     models.Post
+		Comments []models.Comment
+	}{
+		Post:     post,
+		Comments: comments,
+	}
+
+	tmpl.ExecuteTemplate(w, "post.html", data)
+}

@@ -3,9 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ab</title>
+    <title>Forum</title>
 </head>
 <body>
-    <h1>how ddddd</h1>
+    <h1>Posts</h1>
+    {{if .Posts}}
+        {{range .Posts}}
+            <article style="border:1px solid #ccc; padding:10px; margin:10px 0;">
+                <h2>{{.Title}}</h2>
+                <p>{{.Body}}</p>
+                <div>Category: {{.CategoryName}}</div>
+                <div>Likes: {{.Likes}} | Dislikes: {{.Dislikes}}</div>
+            </article>
+        {{end}}
+    {{else}}
+        <p>No posts found.</p>
+    {{end}}
 </body>
 </html>

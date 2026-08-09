@@ -1,40 +1,51 @@
 package handlers
 
 import (
+	"database/sql"
 	"fmt"
-	"forum/models"
 	"forum/auth"
 	"net/http"
-	"time"
 )
-var users = map[string]models.User{}
-var nextUserID =1
+
 func Register(w http.ResponseWriter, r *http.Request) {
-	if r.Method	!= http.MethodPost {
-		http.Error(w,"Invallid method",http.StatusMethodNotAllowed)
+	if r.Method != http.MethodPost {
+		http.Error(w, "invalid method", http.StatusMethodNotAllowed)
 		return
 	}
 	username := r.FormValue("username")
 	password := r.FormValue("password")
-	if len(username)<6 || len(password) <8 {
-		http.Error(w, "Invalid username or password",http.StatusNotAcceptable)
+	if len(username) < 6 || len(password) < 8 {
+		http.Error(w, "invalid username or password", http.StatusNotAcceptable)
 		return
 	}
-	if _,ok := users[username]; ok {
-		http.Error(w,"username already exists",http.StatusConflict)
+
+	var existing int
+	err := dbConn.QueryRow(`SELECT 1 FROM users WHERE username = ?`, username).Scan(&existing)
+	if err == nil {
+		http.Error(w, "username already exists", http.StatusConflict)
+		return
+	} else if err != sql.ErrNoRows {
+		http.Error(w, "could not register user", http.StatusInternalServerError)
 		return
 	}
-	hash,err := auth.HashPassword(password)
+
+	hash, err := auth.HashPassword(password)
 	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
-	users[username] = models.User{
-		UserID:       nextUserID,
-		Username:     username,
-		PasswordHash: hash,
-		CreatedAt:    time.Now(),
+
+	res, err := dbConn.Exec(`INSERT INTO users (email, username, password_hash) VALUES (?, ?, ?)`, "", username, hash)
+	if err != nil {
+		http.Error(w, "could not register user", http.StatusInternalServerError)
+		return
 	}
-	nextUserID++
-	fmt.Fprintln(w,"user registered successfully")
+	userID, err := res.LastInsertId()
+	if err != nil {
+		http.Error(w, "could not register user", http.StatusInternalServerError)
+		return
+	}
+
+	auth.CreateSession(w, int(userID), username)
+	fmt.Fprintln(w, "user registered successfully")
 }

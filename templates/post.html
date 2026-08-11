@@ -1,0 +1,61 @@
+{{define "content"}}
+<article class="post-detail">
+    <header>
+        <h1>{{.Post.Title}}</h1>
+        <div class="meta">by {{.Post.Username}} · {{.Post.CreatedAt.Format "Jan 2, 2006 15:04"}}</div>
+        <div class="tags">
+            {{range .Post.Categories}}<span>{{.Name}}</span>{{end}}
+        </div>
+    </header>
+    <div class="post-body">{{.Post.Body}}</div>
+    <div class="reactions">
+        <form method="post" action="/vote" class="inline-form">
+            <input type="hidden" name="target" value="post" />
+            <input type="hidden" name="id" value="{{.Post.ID}}" />
+            <button type="submit" name="action" value="like">👍 {{.Post.Likes}}</button>
+            <button type="submit" name="action" value="dislike">👎 {{.Post.Dislikes}}</button>
+        </form>
+        {{if .Post.MyReaction}}<div class="badge">You {{if eq .Post.MyReaction 1}}liked{{else}}disliked{{end}} this post.</div>{{end}}
+    </div>
+</article>
+
+<section class="comments">
+    <header>
+        <h2>Comments</h2>
+    </header>
+    {{if .Comments}}
+        {{range .Comments}}
+            <div class="comment-card">
+                <div class="comment-meta">{{.Username}} · {{.CreatedAt.Format "Jan 2, 2006 15:04"}}</div>
+                <p>{{.Body}}</p>
+                <div class="comment-actions">
+                    <form method="post" action="/vote" class="inline-form">
+                        <input type="hidden" name="target" value="comment" />
+                        <input type="hidden" name="id" value="{{.ID}}" />
+                        <button type="submit" name="action" value="like">👍 {{.Likes}}</button>
+                        <button type="submit" name="action" value="dislike">👎 {{.Dislikes}}</button>
+                    </form>
+                    {{if .MyReaction}}<span class="badge">You {{if eq .MyReaction 1}}liked{{else}}disliked{{end}}</span>{{end}}
+                </div>
+            </div>
+        {{end}}
+    {{else}}
+        <p class="empty-state">No comments yet. Be the first to reply.</p>
+    {{end}}
+</section>
+
+{{if .User}}
+    <section class="new-comment">
+        <h2>Add a comment</h2>
+        <form method="post" action="/comment/new">
+            <input type="hidden" name="post_id" value="{{.Post.ID}}" />
+            <label>
+                Comment<textarea name="body" rows="4" required>{{.FormValues.body}}</textarea>
+            </label>
+            <button type="submit">Post comment</button>
+        </form>
+    </section>
+{{else}}
+    <p class="empty-state">You must <a href="/login">login</a> to add a comment.</p>
+{{end}}
+{{end}}

@@ -18,12 +18,8 @@ type sessionData struct {
 	ExpiresAt time.Time
 }
 
-var sessions = map[string]sessionData{} // token -> session data
-
+var sessions = map[string]sessionData{} // token => session data
 var ErrNoSession = errors.New("no valid session")
-
-const sessionCookieName = "session_token"
-const sessionDuration = 24 * time.Hour
 
 func generateToken() string {
 	b := make([]byte, 32)
@@ -34,7 +30,7 @@ func generateToken() string {
 // CreateSession stores a new session and sets the cookie on the response.
 func CreateSession(w http.ResponseWriter, userID int, username string) {
 	token := generateToken()
-	expires := time.Now().Add(sessionDuration)
+	expires := time.Now().Add(24 * time.Hour)
 
 	sessions[token] = sessionData{
 		SessionUser: SessionUser{UserID: userID, Username: username},
@@ -42,7 +38,7 @@ func CreateSession(w http.ResponseWriter, userID int, username string) {
 	}
 
 	http.SetCookie(w, &http.Cookie{
-		Name:     sessionCookieName,
+		Name:     "session_token",
 		Value:    token,
 		Expires:  expires,
 		Path:     "/",
@@ -53,7 +49,7 @@ func CreateSession(w http.ResponseWriter, userID int, username string) {
 // GetUserFromSession returns the logged-in user, or ErrNoSession for
 // guests / expired / invalid sessions.
 func GetUserFromSession(r *http.Request) (*SessionUser, error) {
-	cookie, err := r.Cookie(sessionCookieName)
+	cookie, err := r.Cookie("session_token")
 	if err != nil {
 		return nil, ErrNoSession
 	}
@@ -72,11 +68,11 @@ func GetUserFromSession(r *http.Request) (*SessionUser, error) {
 
 // Logout deletes the session and clears the cookie.
 func Logout(w http.ResponseWriter, r *http.Request) {
-	if cookie, err := r.Cookie(sessionCookieName); err == nil {
+	if cookie, err := r.Cookie("session_token"); err == nil {
 		delete(sessions, cookie.Value)
 	}
 	http.SetCookie(w, &http.Cookie{
-		Name:    sessionCookieName,
+		Name:    "session_token",
 		Value:   "",
 		Expires: time.Unix(0, 0),
 		Path:    "/",

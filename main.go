@@ -16,17 +16,20 @@ func main() {
 	}
 	defer db.Close()
 
-	
-	mux:=http.NewServeMux()
+	mux := http.NewServeMux()
+	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	mux.HandleFunc("/", handlers.HomeHandler)
-	mux.HandleFunc("/register",handlers.Register)
-	mux.HandleFunc("/login",handlers.Login)
-	mux.HandleFunc("/logout",handlers.Logout)
-	mux.HandleFunc("/protected",handlers.Whoami)
-   srv := http.Server{
-	Addr: ":8080",
-	Handler: mux,
-   }
-   log.Println("listening on :8080")
-   srv.ListenAndServe()
+	mux.HandleFunc("/register", handlers.Register)
+	mux.HandleFunc("/login", handlers.Login)
+	mux.HandleFunc("/logout", handlers.Logout)
+	mux.HandleFunc("/protected", handlers.Whoami)
+
+	srv := http.Server{
+		Addr:    ":8080",
+		Handler: mux,
+	}
+	log.Println("listening on :8080")
+	if err := srv.ListenAndServe(); err != nil {
+		log.Fatal(err)
+	}
 }

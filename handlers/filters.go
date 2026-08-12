@@ -29,14 +29,18 @@ func CategoryFilterHandler(conn *sql.DB, tmpl *template.Template, user *auth.Ses
 		}
 
 		data := struct {
+			Title string
 			User  *auth.SessionUser
 			Posts []models.Post
+			Error string
+			Flash string
 		}{
+			Title: "Category",
 			User:  user,
 			Posts: posts,
 		}
 
-		render(w, tmpl, "post_list.html", data)
+		render(w, tmpl, data)
 	}
 }
 
@@ -54,9 +58,13 @@ func MyPostsHandler(w http.ResponseWriter, r *http.Request, user *auth.SessionUs
 	}
 
 	data := struct {
+		Title string
 		User  *auth.SessionUser
 		Posts []models.Post
+		Error string
+		Flash string
 	}{
+		Title: "My posts",
 		User:  user,
 		Posts: posts,
 	}
@@ -86,9 +94,13 @@ func LikedPostsHandler(w http.ResponseWriter, r *http.Request, user *auth.Sessio
 	}
 
 	data := struct {
+		Title string
 		User  *auth.SessionUser
 		Posts []models.Post
+		Error string
+		Flash string
 	}{
+		Title: "Liked posts",
 		User:  user,
 		Posts: posts,
 	}
@@ -104,9 +116,9 @@ func LikedPostsHandler(w http.ResponseWriter, r *http.Request, user *auth.Sessio
 	}
 }
 
-func render(w http.ResponseWriter, tmpl *template.Template, _ string, data interface{}) {
+func render(w http.ResponseWriter, tmpl *template.Template, data interface{}) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := tmpl.Execute(w, data); err != nil {
+	if err := tmpl.ExecuteTemplate(w, "base", data); err != nil {
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 	}
 }

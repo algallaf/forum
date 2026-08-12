@@ -1,14 +1,21 @@
-<form method="POST">
-
-  <input name="title" placeholder="Title" required>
-  <textarea name="body" required></textarea>
-
-  <label>Category:</label>
-  <select name="category">
-    {{range .}}
-      <option value="{{.ID}}">{{.Name}}</option>
-    {{end}}
-  </select>
-
-  <button>Create</button>
-</form>
+{{define "content"}}
+<article class="panel create-post">
+  <h1>Create a post</h1>
+  <form method="post" class="create-post-form">
+    <label>Title
+      <input name="title" placeholder="Title" required>
+    </label>
+    <label>Body
+      <textarea name="body" required></textarea>
+    </label>
+    <label>Category
+      <select name="category">
+        {{range .Categories}}
+          <option value="{{.ID}}">{{.Name}}</option>
+        {{end}}
+      </select>
+    </label>
+    <button type="submit">Create</button>
+  </form>
+</article>
+{{end}}

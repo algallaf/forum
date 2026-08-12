@@ -43,10 +43,14 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := struct {
+		Title string
 		User  *auth.SessionUser
 		Posts []models.Post
 		View  string
+		Error string
+		Flash string
 	}{
+		Title: "Home",
 		User:  user,
 		Posts: posts,
 		View:  view,

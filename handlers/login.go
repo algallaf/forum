@@ -2,12 +2,13 @@ package handlers
 
 import (
 	"forum/auth"
+	"forum/models"
 	"net/http"
 )
 
 func Login(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
-		renderAuthPage(w, "login", authPageData{})
+		renderAuthPage(w, r, "login", authPageData{})
 		return
 	}
 
@@ -19,13 +20,17 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	email := r.FormValue("email")
 	password := r.FormValue("password")
 	if email == "" || password == "" {
-		renderAuthPage(w, "login", authPageData{Email: email, Error: "Email and password are required"})
+		renderAuthPage(w, r, "login", authPageData{Email: email, Error: "Email and password are required"})
 		return
 	}
 
-	user, ok := users[email]
-	if !ok || !auth.CheckPasswordHash(password, user.PasswordHash) {
-		renderAuthPage(w, "login", authPageData{Email: email, Error: "Invalid email or password"})
+	user, err := models.GetUserByEmail(dbConn, email)
+	if err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+	if user == nil || !auth.CheckPasswordHash(password, user.PasswordHash) {
+		renderAuthPage(w, r, "login", authPageData{Email: email, Error: "Invalid email or password"})
 		return
 	}
 	auth.CreateSession(w, user.ID, user.Username)

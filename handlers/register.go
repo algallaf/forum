@@ -6,11 +6,7 @@ import (
 	"html/template"
 	"net/http"
 	"path/filepath"
-	"time"
 )
-
-var users = map[string]models.User{}
-var nextUserID = 1
 
 type authPageData struct {
 	Mode     string
@@ -22,7 +18,10 @@ type authPageData struct {
 	Flash    string
 }
 
-func renderAuthPage(w http.ResponseWriter, mode string, data authPageData) {
+func renderAuthPage(w http.ResponseWriter, r *http.Request, mode string, data authPageData) {
+	user, _ := auth.GetUserFromSession(r)
+	data.User = user
+
 	baseFile := filepath.Join("templates", "base.html")
 	templateFile := filepath.Join("templates", "login.html")
 	if mode == "register" {
@@ -48,7 +47,7 @@ func renderAuthPage(w http.ResponseWriter, mode string, data authPageData) {
 
 func Register(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
-		renderAuthPage(w, "register", authPageData{})
+		renderAuthPage(w, r, "register", authPageData{})
 		return
 	}
 
@@ -61,33 +60,41 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	username := r.FormValue("username")
 	password := r.FormValue("password")
 	if email == "" || username == "" || len(username) < 4 || len(password) < 8 {
-		renderAuthPage(w, "register", authPageData{Email: email, Username: username, Error: "Email, username, and password are required"})
+		renderAuthPage(w, r, "register", authPageData{Email: email, Username: username, Error: "Email, username, and password are required"})
 		return
 	}
-	if _, ok := users[email]; ok {
-		renderAuthPage(w, "register", authPageData{Email: email, Username: username, Error: "Email already registered"})
+	existing, err := models.GetUserByEmail(dbConn, email)
+	if err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
-	for _, u := range users {
-		if u.Username == username {
-			renderAuthPage(w, "register", authPageData{Email: email, Username: username, Error: "Username already taken"})
-			return
-		}
+	if existing != nil {
+		renderAuthPage(w, r, "register", authPageData{Email: email, Username: username, Error: "Email already registered"})
+		return
+	}
+
+	existing, err = models.GetUserByUsername(dbConn, username)
+	if err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+	if existing != nil {
+		renderAuthPage(w, r, "register", authPageData{Email: email, Username: username, Error: "Username already taken"})
+		return
 	}
 
 	hash, err := auth.HashPassword(password)
 	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
-	users[email] = models.User{
-		ID:           nextUserID,
-		Email:        email,
-		Username:     username,
-		PasswordHash: hash,
-		CreatedAt:    time.Now(),
+
+	userID, err := models.CreateUser(dbConn, email, username, hash)
+	if err != nil {
+		renderAuthPage(w, r, "register", authPageData{Email: email, Username: username, Error: err.Error()})
+		return
 	}
-	nextUserID++
-	auth.CreateSession(w, users[email].ID, username)
+
+	auth.CreateSession(w, userID, username)
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }

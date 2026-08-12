@@ -1,9 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Forum Home</title>
+{{define "content"}}
     <style>
         body {
             margin: 0;
@@ -103,18 +98,25 @@
             line-height: 1.7;
         }
     </style>
-</head>
-<body>
     <section class="hero">
-        <h1>Build community conversations with categories, comments, and reactions.</h1>
-        <p>Discover posts, share your ideas, like or dislike content, and follow the topics that matter most in this lightweight forum.</p>
-        <div class="button-row">
-            <a class="button" href="/register">Create account</a>
-            <a class="button secondary" href="/login">Login</a>
-        </div>
+        {{if .User}}
+            <h1>Welcome back, {{.User.Username}}!</h1>
+            <p>Browse recent discussions or create a new post in your favorite category.</p>
+            <div class="button-row">
+                <a class="button" href="/post/new">Create post</a>
+                <a class="button secondary" href="/logout">Logout</a>
+            </div>
+        {{else}}
+            <h1>Build community conversations with categories, comments, and reactions.</h1>
+            <p>Discover posts, share your ideas, like or dislike content, and follow the topics that matter most in this lightweight forum.</p>
+            <div class="button-row">
+                <a class="button" href="/register">Create account</a>
+                <a class="button secondary" href="/login">Login</a>
+            </div>
+        {{end}}
     </section>
 
-    <main class="content">
+    <div class="content">
         {{if .Posts}}
         <section class="posts-list">
             {{range .Posts}}
@@ -157,6 +159,5 @@
                 <p>Like or dislike posts and comments, and make your voice visible. Reactions are visible to everyone, even visitors.</p>
             </div>
         </section>
-    </main>
-</body>
-</html>
+    </div>
+{{end}}

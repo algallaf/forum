@@ -48,7 +48,26 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		tmpl.ExecuteTemplate(w, "create_post.html", cats)
+		data := struct {
+			Title      string
+			User       *auth.SessionUser
+			Categories []models.Category
+			Error      string
+			Flash      string
+		}{
+			Title:      "Create Post",
+			User:       user,
+			Categories: cats,
+		}
+
+		t, err := template.ParseFiles("templates/base.html", "templates/create_post.html")
+		if err != nil {
+			http.Error(w, "could not load template", http.StatusInternalServerError)
+			return
+		}
+		if err := t.ExecuteTemplate(w, "base", data); err != nil {
+			http.Error(w, "could not render page", http.StatusInternalServerError)
+		}
 		return
 	}
 

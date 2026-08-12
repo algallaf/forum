@@ -172,13 +172,40 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Get the currently logged-in user.
+	// If the visitor is not logged in, user will simply be nil.
+	user, _ := auth.GetUserFromSession(r)
+
+	// Data sent to the templates.
 	data := struct {
+		Title    string
+		User     *auth.SessionUser
 		Post     models.Post
 		Comments []models.Comment
+		Error    string
+		Flash    string
 	}{
+		Title:    post.Title,
+		User:     user,
 		Post:     post,
 		Comments: comments,
 	}
 
-	tmpl.ExecuteTemplate(w, "post.html", data)
+	// Load base.html and post.html together.
+	t, err := template.ParseFiles(
+		"templates/base.html",
+		"templates/post.html",
+	)
+	if err != nil {
+		http.Error(w, "could not load template", http.StatusInternalServerError)
+		return
+	}
+
+	// base.html contains {{define "base"}}
+	// and inside it loads {{template "content" .}}
+	if err := t.ExecuteTemplate(w, "base", data); err != nil {
+		http.Error(w, "Template error: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
 }
+

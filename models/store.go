@@ -14,6 +14,33 @@ type Category struct {
 	Name string
 }
 
+type Post struct {
+	ID           int
+	UserID       int
+	Title        string
+	Body         string
+	CategoryID   int
+	CategoryName string
+	Username     string
+	CreatedAt    time.Time
+	Likes        int
+	Dislikes     int
+	Categories   []Category
+	MyReaction   int
+}
+
+type Comment struct {
+	ID         int
+	PostID     int
+	UserID     int
+	Body       string
+	Username   string
+	CreatedAt  time.Time
+	Likes      int
+	Dislikes   int
+	MyReaction int
+}
+
 type PostView struct {
 	ID         int
 	Title      string

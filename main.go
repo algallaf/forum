@@ -22,17 +22,27 @@ func main() {
 	}
 	defer db.Close()
 
-	
-	mux:=http.NewServeMux()
+	handlers.SetDB(db)
+	if err := handlers.InitDB(); err != nil {
+		log.Fatal(err)
+	}
+
+	mux := http.NewServeMux()
 	mux.HandleFunc("/", handlers.HomeHandler)
-	mux.HandleFunc("/register",handlers.Register)
-	mux.HandleFunc("/login",handlers.Login)
-	mux.HandleFunc("/logout",handlers.Logout)
-	mux.HandleFunc("/protected",handlers.Whoami)
-   srv := http.Server{
-	Addr: ":8080",
-	Handler: mux,
-   }
-   log.Println("listening on :8080")
-   srv.ListenAndServe()
+	mux.HandleFunc("/register", handlers.Register)
+	mux.HandleFunc("/login", handlers.Login)
+	mux.HandleFunc("/logout", handlers.Logout)
+	mux.HandleFunc("/protected", handlers.Whoami)
+	mux.HandleFunc("/category/", handlers.CategoryPostsHandler)
+	mux.HandleFunc("/post/new", handlers.CreatePostHandler)
+	mux.HandleFunc("/post", handlers.ViewPostHandler)
+	mux.HandleFunc("/comment/new", handlers.AddCommentHandler)
+	mux.HandleFunc("/vote", handlers.VoteHandler)
+	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+	srv := http.Server{
+		Addr:    ":8080",
+		Handler: mux,
+	}
+	log.Println("listening on :8080")
+	srv.ListenAndServe()
 }

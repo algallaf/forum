@@ -1,0 +1,17 @@
+{{define "content"}}
+<article class="panel auth-panel">
+    <h1>Create your account</h1>
+    <form method="post" class="auth-form">
+        <label>Email address<input type="email" name="email" value="{{.Email}}" required /></label>
+        <label>Username<input type="text" name="username" value="{{.Username}}" minlength="4" required /></label>
+        <label>Password<input type="password" name="password" minlength="8" required /></label>
+        <button type="submit">Register</button>
+    </form>
+    {{if .Error}}
+    <p class="form-error">{{.Error}}</p>
+    {{end}}
+    <div class="auth-footer">
+        <p>Already have an account? <a href="/login">Login</a></p>
+    </div>
+</article>
+{{end}}

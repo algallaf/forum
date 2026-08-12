@@ -9,10 +9,11 @@ import (
 
 	"forum/auth"
 	"forum/db"
+	"forum/models"
 )
 
 // CategoryFilterHandler handles GET /category/{id}
-func CategoryFilterHandler(conn *sql.DB, tmpl *template.Template) http.HandlerFunc {
+func CategoryFilterHandler(conn *sql.DB, tmpl *template.Template, user *auth.SessionUser) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		idStr := strings.TrimPrefix(r.URL.Path, "/category/")
 		catID, err := strconv.Atoi(idStr)
@@ -27,7 +28,15 @@ func CategoryFilterHandler(conn *sql.DB, tmpl *template.Template) http.HandlerFu
 			return
 		}
 
-		render(w, tmpl, "post_list.html", posts)
+		data := struct {
+			User  *auth.SessionUser
+			Posts []models.Post
+		}{
+			User:  user,
+			Posts: posts,
+		}
+
+		render(w, tmpl, "post_list.html", data)
 	}
 }
 
@@ -44,13 +53,23 @@ func MyPostsHandler(w http.ResponseWriter, r *http.Request, user *auth.SessionUs
 		return
 	}
 
-	tmpl, err := template.ParseFiles("templates/home.html")
+	data := struct {
+		User  *auth.SessionUser
+		Posts []models.Post
+	}{
+		User:  user,
+		Posts: posts,
+	}
+
+	tmpl, err := template.ParseFiles("templates/base.html", "templates/home.html")
 	if err != nil {
 		http.Error(w, "could not load template", http.StatusInternalServerError)
 		return
 	}
 
-	render(w, tmpl, "post_list.html", posts)
+	if err := tmpl.ExecuteTemplate(w, "base", data); err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+	}
 }
 
 // LikedPostsHandler handles GET /liked — logged-in users only.
@@ -66,13 +85,23 @@ func LikedPostsHandler(w http.ResponseWriter, r *http.Request, user *auth.Sessio
 		return
 	}
 
-	tmpl, err := template.ParseFiles("templates/home.html")
+	data := struct {
+		User  *auth.SessionUser
+		Posts []models.Post
+	}{
+		User:  user,
+		Posts: posts,
+	}
+
+	tmpl, err := template.ParseFiles("templates/base.html", "templates/home.html")
 	if err != nil {
 		http.Error(w, "could not load template", http.StatusInternalServerError)
 		return
 	}
 
-	render(w, tmpl, "post_list.html", posts)
+	if err := tmpl.ExecuteTemplate(w, "base", data); err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+	}
 }
 
 func render(w http.ResponseWriter, tmpl *template.Template, _ string, data interface{}) {

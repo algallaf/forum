@@ -1,9 +1,11 @@
 package handlers
 
 import (
+	"html/template"
 	"net/http"
-	"text/template"
 
+	"forum/auth"
+	"forum/db"
 	"forum/models"
 )
 
@@ -13,22 +15,49 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	posts, err := listPosts(0, 0, "")
+	view := r.URL.Query().Get("view")
+	var posts []models.Post
+	var err error
+
+	user, _ := auth.GetUserFromSession(r)
+
+	switch view {
+	case "mine":
+		if user == nil {
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
+		posts, err = db.PostsByUser(dbConn, user.UserID)
+	case "liked":
+		if user == nil {
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
+		posts, err = db.PostsLikedByUser(dbConn, user.UserID)
+	default:
+		posts, err = listPosts(0, 0, "")
+	}
 	if err != nil {
 		http.Error(w, "could not load posts", http.StatusInternalServerError)
 		return
 	}
 
 	data := struct {
+		User  *auth.SessionUser
 		Posts []models.Post
-	}{Posts: posts}
+		View  string
+	}{
+		User:  user,
+		Posts: posts,
+		View:  view,
+	}
 
-	tmpl, err := template.ParseFiles("templates/home.html")
+	tmpl, err := template.ParseFiles("templates/base.html", "templates/home.html")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	if err := tmpl.Execute(w, data); err != nil {
+	if err := tmpl.ExecuteTemplate(w, "base", data); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }

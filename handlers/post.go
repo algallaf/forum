@@ -37,9 +37,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		for rows.Next() {
 			var c models.Category
 
-			if err := rows.Scan(&c.CatID, &c.Name); err != nil {
-				http.Error(w, "DB error", http.StatusInternalServerError)
-				return
+			if err := rows.Scan(&c.ID, &c.Name); err != nil {
 			}
 
 			cats = append(cats, c)

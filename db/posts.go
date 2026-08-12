@@ -80,10 +80,12 @@ SELECT
   p.body,
   p.category_id,
   COALESCE(c.name, '') AS category_name,
+  u.username,
   p.created_at,
   COALESCE((SELECT COUNT(*) FROM post_reactions pr WHERE pr.post_id = p.id AND pr.reaction_type = 'like'), 0) AS likes,
   COALESCE((SELECT COUNT(*) FROM post_reactions pr WHERE pr.post_id = p.id AND pr.reaction_type = 'dislike'), 0) AS dislikes
 FROM posts p
+JOIN users u ON u.user_id = p.user_id
 LEFT JOIN categories c ON c.id = p.category_id
 ORDER BY p.created_at DESC`)
 }
@@ -97,10 +99,12 @@ SELECT
   p.body,
   p.category_id,
   COALESCE(c.name, '') AS category_name,
+  u.username,
   p.created_at,
   COALESCE((SELECT COUNT(*) FROM post_reactions pr WHERE pr.post_id = p.id AND pr.reaction_type = 'like'), 0) AS likes,
   COALESCE((SELECT COUNT(*) FROM post_reactions pr WHERE pr.post_id = p.id AND pr.reaction_type = 'dislike'), 0) AS dislikes
 FROM posts p
+JOIN users u ON u.user_id = p.user_id
 LEFT JOIN categories c ON c.id = p.category_id
 WHERE p.category_id = ?
 ORDER BY p.created_at DESC`, catID)
@@ -115,10 +119,12 @@ SELECT
   p.body,
   p.category_id,
   COALESCE(c.name, '') AS category_name,
+  u.username,
   p.created_at,
   COALESCE((SELECT COUNT(*) FROM post_reactions pr WHERE pr.post_id = p.id AND pr.reaction_type = 'like'), 0) AS likes,
   COALESCE((SELECT COUNT(*) FROM post_reactions pr WHERE pr.post_id = p.id AND pr.reaction_type = 'dislike'), 0) AS dislikes
 FROM posts p
+JOIN users u ON u.user_id = p.user_id
 LEFT JOIN categories c ON c.id = p.category_id
 WHERE p.user_id = ?
 ORDER BY p.created_at DESC`, userID)
@@ -133,10 +139,12 @@ SELECT
   p.body,
   p.category_id,
   COALESCE(c.name, '') AS category_name,
+  u.username,
   p.created_at,
   COALESCE((SELECT COUNT(*) FROM post_reactions pr WHERE pr.post_id = p.id AND pr.reaction_type = 'like'), 0) AS likes,
   COALESCE((SELECT COUNT(*) FROM post_reactions pr WHERE pr.post_id = p.id AND pr.reaction_type = 'dislike'), 0) AS dislikes
 FROM posts p
+JOIN users u ON u.user_id = p.user_id
 JOIN post_reactions pr2 ON pr2.post_id = p.id AND pr2.user_id = ? AND pr2.reaction_type = 'like'
 LEFT JOIN categories c ON c.id = p.category_id
 ORDER BY p.created_at DESC`, userID)
@@ -152,7 +160,7 @@ func queryPosts(conn *sql.DB, query string, args ...any) ([]models.Post, error) 
 	var posts []models.Post
 	for rows.Next() {
 		var p models.Post
-		if err := rows.Scan(&p.ID, &p.UserID, &p.Title, &p.Body, &p.CategoryID, &p.CategoryName, &p.CreatedAt, &p.Likes, &p.Dislikes); err != nil {
+		if err := rows.Scan(&p.ID, &p.UserID, &p.Title, &p.Body, &p.CategoryID, &p.CategoryName, &p.Username, &p.CreatedAt, &p.Likes, &p.Dislikes); err != nil {
 			return nil, err
 		}
 		posts = append(posts, p)

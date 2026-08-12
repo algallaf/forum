@@ -105,18 +105,70 @@ func CommentReactionHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintln(w, "reaction saved")
 }
 
+func VoteHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "invalid method", http.StatusMethodNotAllowed)
+		return
+	}
+
+	user, err := auth.GetUserFromSession(r)
+	if err != nil || user == nil {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	target := r.FormValue("target")
+	idStr := r.FormValue("id")
+	action := r.FormValue("action")
+	if target != "post" && target != "comment" {
+		http.Error(w, "invalid vote target", http.StatusBadRequest)
+		return
+	}
+	if action != "like" && action != "dislike" {
+		http.Error(w, "invalid vote action", http.StatusBadRequest)
+		return
+	}
+
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, "invalid id", http.StatusBadRequest)
+		return
+	}
+
+	switch target {
+	case "post":
+		if err := db.SetPostReaction(dbConn, user.UserID, id, action); err != nil {
+			http.Error(w, "could not save reaction", http.StatusInternalServerError)
+			return
+		}
+	case "comment":
+		if err := db.SetCommentReaction(dbConn, user.UserID, id, action); err != nil {
+			http.Error(w, "could not save reaction", http.StatusInternalServerError)
+			return
+		}
+	}
+
+	redirectURL := r.Header.Get("Referer")
+	if redirectURL == "" {
+		redirectURL = "/"
+	}
+	http.Redirect(w, r, redirectURL, http.StatusSeeOther)
+}
+
 func CategoryPostsHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	tmpl, err := template.ParseFiles("templates/home.html")
+	user, _ := auth.GetUserFromSession(r)
+
+	tmpl, err := template.ParseFiles("templates/base.html", "templates/home.html")
 	if err != nil {
 		http.Error(w, "could not load template", http.StatusInternalServerError)
 		return
 	}
 
-	handler := CategoryFilterHandler(dbConn, tmpl)
+	handler := CategoryFilterHandler(dbConn, tmpl, user)
 	handler(w, r)
 }

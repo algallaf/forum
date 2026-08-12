@@ -1,23 +1,33 @@
 package handlers
 
 import (
-	"fmt"
 	"forum/auth"
 	"net/http"
 )
 
 func Login(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Invallid method", http.StatusMethodNotAllowed)
+	if r.Method == http.MethodGet {
+		renderAuthPage(w, "login", authPageData{})
 		return
 	}
-	username := r.FormValue("username")
+
+	if r.Method != http.MethodPost {
+		http.Error(w, "invalid method", http.StatusMethodNotAllowed)
+		return
+	}
+
+	email := r.FormValue("email")
 	password := r.FormValue("password")
-	user, ok := users[username]
+	if email == "" || password == "" {
+		renderAuthPage(w, "login", authPageData{Email: email, Error: "Email and password are required"})
+		return
+	}
+
+	user, ok := users[email]
 	if !ok || !auth.CheckPasswordHash(password, user.PasswordHash) {
-		http.Error(w, "Invalid username or password", http.StatusUnauthorized)
+		renderAuthPage(w, "login", authPageData{Email: email, Error: "Invalid email or password"})
 		return
 	}
 	auth.CreateSession(w, user.ID, user.Username)
-	fmt.Fprintln(w, "login successful")
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }

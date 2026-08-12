@@ -24,9 +24,9 @@ func AddCommentHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	postID := r.FormValue("post_id")
-	content := r.FormValue("content")
+	body := r.FormValue("body")
 
-	if postID == "" || content == "" {
+	if postID == "" || body == "" {
 		http.Redirect(w, r, "/post?id="+postID, http.StatusSeeOther)
 		return
 	}
@@ -34,7 +34,7 @@ func AddCommentHandler(w http.ResponseWriter, r *http.Request) {
 	_, err = dbConn.Exec(`
 		INSERT INTO comments (post_id, user_id, body)
 		VALUES (?, ?, ?)
-	`, postID, user.UserID, content)
+	`, postID, user.UserID, body)
 
 	if err != nil {
 		http.Error(w, "DB error", http.StatusInternalServerError)

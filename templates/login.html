@@ -1,0 +1,16 @@
+{{define "content"}}
+<article class="panel auth-panel">
+    <h1>Log in to the forum</h1>
+    <form method="post" class="auth-form">
+        <label>Email address<input type="email" name="email" value="{{.Email}}" required /></label>
+        <label>Password<input type="password" name="password" minlength="8" required /></label>
+        <button type="submit">Login</button>
+    </form>
+    {{if .Error}}
+    <p class="form-error">{{.Error}}</p>
+    {{end}}
+    <div class="auth-footer">
+        <p>New here? <a href="/register">Register</a></p>
+    </div>
+</article>
+{{end}}

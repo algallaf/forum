@@ -50,7 +50,7 @@
         <form method="post" action="/comment/new">
             <input type="hidden" name="post_id" value="{{.Post.ID}}" />
             <label>
-                Comment<textarea name="body" rows="4" required>{{.FormValues.body}}</textarea>
+                Comment<textarea name="body" rows="4" required></textarea>
             </label>
             <button type="submit">Post comment</button>
         </form>

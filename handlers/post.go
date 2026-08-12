@@ -136,11 +136,26 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rows, err := dbConn.Query(`
-		SELECT id, post_id, user_id, body, created_at
-		FROM comments
-		WHERE post_id = ?
-		ORDER BY created_at ASC
-	`, id)
+    SELECT
+        c.id,
+        c.post_id,
+        c.user_id,
+        c.body,
+        c.created_at,
+        COALESCE(SUM(CASE WHEN cr.reaction_type = 'like' THEN 1 ELSE 0 END), 0),
+        COALESCE(SUM(CASE WHEN cr.reaction_type = 'dislike' THEN 1 ELSE 0 END), 0)
+    FROM comments c
+    LEFT JOIN comment_reactions cr
+        ON cr.comment_id = c.id
+    WHERE c.post_id = ?
+    GROUP BY
+        c.id,
+        c.post_id,
+        c.user_id,
+        c.body,
+        c.created_at
+    ORDER BY c.created_at ASC
+`, id)
 
 	if err != nil {
 		http.Error(w, "DB error", http.StatusInternalServerError)
@@ -154,12 +169,14 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 		var c models.Comment
 
 		if err := rows.Scan(
-			&c.ID,
-			&c.PostID,
-			&c.UserID,
-			&c.Body,
-			&c.CreatedAt,
-		); err != nil {
+    &c.ID,
+    &c.PostID,
+    &c.UserID,
+    &c.Body,
+    &c.CreatedAt,
+    &c.Likes,
+    &c.Dislikes,
+); err != nil {
 			http.Error(w, "DB error", http.StatusInternalServerError)
 			return
 		}

@@ -1,0 +1,14 @@
+<form method="POST">
+
+  <input name="title" placeholder="Title" required>
+  <textarea name="body" required></textarea>
+
+  <label>Category:</label>
+  <select name="category">
+    {{range .}}
+      <option value="{{.CatID}}">{{.Name}}</option>
+    {{end}}
+  </select>
+
+  <button>Create</button>
+</form>

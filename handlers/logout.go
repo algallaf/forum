@@ -1,8 +1,8 @@
 package handlers
 
 import (
-	"forum/auth"
 	"fmt"
+	"forum/auth"
 	"net/http"
 )
 

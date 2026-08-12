@@ -1,17 +1,25 @@
 {{define "content"}}
-<article class="panel auth-panel">
-    <h1>Create your account</h1>
-    <form method="post" class="auth-form">
-        <label>Email address<input type="email" name="email" value="{{.Email}}" required /></label>
-        <label>Username<input type="text" name="username" value="{{.Username}}" minlength="4" required /></label>
-        <label>Password<input type="password" name="password" minlength="8" required /></label>
-        <button type="submit">Register</button>
+<div class="w-full max-w-sm p-8 rounded-3xl bg-white/30 dark:bg-black/30 backdrop-blur-2xl border border-white/40 dark:border-white/10 shadow-2xl shadow-black/5 relative overflow-hidden">
+    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-indigo-500 to-transparent"></div>
+    <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-6 text-center">Create your account</h2>
+    <form method="post" class="space-y-4">
+        <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase ml-1">Email</label>
+            <input name="email" type="email" value="{{.Email}}" class="w-full bg-white/50 dark:bg-white/5 border border-white/30 dark:border-white/10 rounded-xl px-4 py-3 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all placeholder-slate-400" placeholder="hello@example.com" required />
+        </div>
+        <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase ml-1">Username</label>
+            <input name="username" type="text" value="{{.Username}}" class="w-full bg-white/50 dark:bg-white/5 border border-white/30 dark:border-white/10 rounded-xl px-4 py-3 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all placeholder-slate-400" placeholder="yourname" minlength="4" required />
+        </div>
+        <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase ml-1">Password</label>
+            <input name="password" type="password" class="w-full bg-white/50 dark:bg-white/5 border border-white/30 dark:border-white/10 rounded-xl px-4 py-3 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all placeholder-slate-400" placeholder="••••••••" minlength="8" required />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg shadow-indigo-500/30 transition-all hover:-translate-y-0.5 mt-2">Sign Up</button>
+        {{if .Error}}
+        <p class="text-red-600 text-sm mt-2">{{.Error}}</p>
+        {{end}}
     </form>
-    {{if .Error}}
-    <p class="form-error">{{.Error}}</p>
-    {{end}}
-    <div class="auth-footer">
-        <p>Already have an account? <a href="/login">Login</a></p>
-    </div>
-</article>
+    <p class="text-center mt-6 text-sm text-slate-500 dark:text-slate-400">Already have an account? <a href="/login" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Login</a></p>
+</div>
 {{end}}

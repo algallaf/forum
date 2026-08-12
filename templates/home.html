@@ -124,6 +124,14 @@
                 <h2><a href="/post?id={{.ID}}">{{.Title}}</a></h2>
                 <div class="meta">by {{.Username}} · {{.CreatedAt.Format "Jan 2, 2006"}}</div>
                 <p>{{.Body}}</p>
+                <div class="reactions">
+                    <form method="post" action="/vote" class="inline-form">
+                        <input type="hidden" name="target" value="post" />
+                        <input type="hidden" name="id" value="{{.ID}}" />
+                        <button type="submit" name="action" value="like">👍 {{.Likes}}</button>
+                        <button type="submit" name="action" value="dislike">👎 {{.Dislikes}}</button>
+                    </form>
+                </div>
                 {{if .CategoryName}}
                 <div class="tags"><span>{{.CategoryName}}</span></div>
                 {{end}}

@@ -28,16 +28,33 @@ func CategoryFilterHandler(conn *sql.DB, tmpl *template.Template, user *auth.Ses
 			return
 		}
 
+		// load categories for selector
+		rows, rerr := conn.Query("SELECT id, name FROM categories ORDER BY id ASC")
+		var cats []models.Category
+		if rerr == nil {
+			defer rows.Close()
+			for rows.Next() {
+				var c models.Category
+				if err := rows.Scan(&c.ID, &c.Name); err == nil {
+					cats = append(cats, c)
+				}
+			}
+		}
+
 		data := struct {
-			Title string
-			User  *auth.SessionUser
-			Posts []models.Post
-			Error string
-			Flash string
+			Title            string
+			User             *auth.SessionUser
+			Posts            []models.Post
+			SelectedCategory int
+			Categories       []models.Category
+			Error            string
+			Flash            string
 		}{
-			Title: "Category",
-			User:  user,
-			Posts: posts,
+			Title:            "Category",
+			User:             user,
+			Posts:            posts,
+			SelectedCategory: catID,
+			Categories:       cats,
 		}
 
 		render(w, tmpl, data)
@@ -57,16 +74,33 @@ func MyPostsHandler(w http.ResponseWriter, r *http.Request, user *auth.SessionUs
 		return
 	}
 
+	// load categories for selector
+	rows, rerr := dbConn.Query("SELECT id, name FROM categories ORDER BY id ASC")
+	var cats []models.Category
+	if rerr == nil {
+		defer rows.Close()
+		for rows.Next() {
+			var c models.Category
+			if err := rows.Scan(&c.ID, &c.Name); err == nil {
+				cats = append(cats, c)
+			}
+		}
+	}
+
 	data := struct {
-		Title string
-		User  *auth.SessionUser
-		Posts []models.Post
-		Error string
-		Flash string
+		Title            string
+		User             *auth.SessionUser
+		Posts            []models.Post
+		SelectedCategory int
+		Categories       []models.Category
+		Error            string
+		Flash            string
 	}{
-		Title: "My posts",
-		User:  user,
-		Posts: posts,
+		Title:            "My posts",
+		User:             user,
+		Posts:            posts,
+		SelectedCategory: 0,
+		Categories:       cats,
 	}
 
 	tmpl, err := template.ParseFiles("templates/base.html", "templates/home.html")
@@ -93,16 +127,33 @@ func LikedPostsHandler(w http.ResponseWriter, r *http.Request, user *auth.Sessio
 		return
 	}
 
+	// load categories for selector
+	rows, rerr := dbConn.Query("SELECT id, name FROM categories ORDER BY id ASC")
+	var cats []models.Category
+	if rerr == nil {
+		defer rows.Close()
+		for rows.Next() {
+			var c models.Category
+			if err := rows.Scan(&c.ID, &c.Name); err == nil {
+				cats = append(cats, c)
+			}
+		}
+	}
+
 	data := struct {
-		Title string
-		User  *auth.SessionUser
-		Posts []models.Post
-		Error string
-		Flash string
+		Title            string
+		User             *auth.SessionUser
+		Posts            []models.Post
+		SelectedCategory int
+		Categories       []models.Category
+		Error            string
+		Flash            string
 	}{
-		Title: "Liked posts",
-		User:  user,
-		Posts: posts,
+		Title:            "Liked posts",
+		User:             user,
+		Posts:            posts,
+		SelectedCategory: 0,
+		Categories:       cats,
 	}
 
 	tmpl, err := template.ParseFiles("templates/base.html", "templates/home.html")

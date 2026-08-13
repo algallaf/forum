@@ -117,6 +117,18 @@
     </section>
 
     <div class="content">
+        <div class="filters" style="margin-bottom:1rem; display:flex; gap:1rem; align-items:center;">
+            <form method="get" action="/" style="display:flex; gap:0.5rem; align-items:center;">
+                <label for="category-select">Category:</label>
+                <select id="category-select" name="category" onchange="this.form.submit()">
+                    <option value="0" {{if eq $.SelectedCategory 0}}selected{{end}}>All</option>
+                    {{range .Categories}}
+                    <option value="{{.ID}}" {{if eq .ID $.SelectedCategory}}selected{{end}}>{{.Name}}</option>
+                    {{end}}
+                </select>
+                <input type="hidden" name="view" value="{{.View}}" />
+            </form>
+        </div>
         {{if .Posts}}
         <section class="posts-list">
             {{range .Posts}}

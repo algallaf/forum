@@ -16,6 +16,12 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Only serve the root path here. Other paths should return 404.
+	if r.URL.Path != "/" {
+		RenderErrorPage(w, r, http.StatusNotFound, "Page not found", "The page you requested could not be found.")
+		return
+	}
+
 	view := r.URL.Query().Get("view")
 	catStr := r.URL.Query().Get("category")
 	selectedCategory := 0

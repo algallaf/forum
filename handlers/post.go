@@ -111,13 +111,13 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		http.Error(w, "Invalid post ID", http.StatusBadRequest)
+		RenderErrorPage(w, r, http.StatusBadRequest, "Invalid post", "Invalid post ID")
 		return
 	}
 
 	posts, err := db.ListPosts(dbConn)
 	if err != nil {
-		http.Error(w, "DB error", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, "Database error", "Could not load posts from the database.")
 		return
 	}
 
@@ -131,7 +131,7 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if post.ID == 0 {
-		http.Error(w, "Post not found", http.StatusNotFound)
+		RenderErrorPage(w, r, http.StatusNotFound, "Post not found", "The post you requested does not exist.")
 		return
 	}
 
@@ -158,7 +158,7 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 `, id)
 
 	if err != nil {
-		http.Error(w, "DB error", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, "Database error", "Could not load comments for this post.")
 		return
 	}
 	defer rows.Close()
@@ -169,14 +169,14 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 		var c models.Comment
 
 		if err := rows.Scan(
-    &c.ID,
-    &c.PostID,
-    &c.UserID,
-    &c.Body,
-    &c.CreatedAt,
-    &c.Likes,
-    &c.Dislikes,
-); err != nil {
+			&c.ID,
+			&c.PostID,
+			&c.UserID,
+			&c.Body,
+			&c.CreatedAt,
+			&c.Likes,
+			&c.Dislikes,
+		); err != nil {
 			http.Error(w, "DB error", http.StatusInternalServerError)
 			return
 		}
@@ -185,7 +185,7 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := rows.Err(); err != nil {
-		http.Error(w, "DB error", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, "Database error", "Could not load comments for this post.")
 		return
 	}
 
@@ -214,15 +214,14 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 		"templates/post.html",
 	)
 	if err != nil {
-		http.Error(w, "could not load template", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, "Template error", "Could not load post template.")
 		return
 	}
 
 	// base.html contains {{define "base"}}
 	// and inside it loads {{template "content" .}}
 	if err := t.ExecuteTemplate(w, "base", data); err != nil {
-		http.Error(w, "Template error: "+err.Error(), http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, "Template error", "Could not render post page.")
 		return
 	}
 }
-

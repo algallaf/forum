@@ -1,0 +1,37 @@
+{{define "content"}}
+    <style>
+        .error-page {
+            padding: 4rem 1.5rem;
+            text-align: center;
+        }
+        .error-code {
+            font-size: 4rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .error-title {
+            font-size: 1.5rem;
+            margin-top: 0.5rem;
+            color: #374151;
+        }
+        .error-message {
+            margin-top: 1rem;
+            color: #6b7280;
+        }
+        .error-actions {
+            margin-top: 2rem;
+        }
+        .button { padding: 0.5rem 1rem; background:#2563eb; color:#fff; border-radius:6px; text-decoration:none }
+    </style>
+
+    <section class="error-page">
+        {{if .ErrorCode}}<div class="error-code">{{.ErrorCode}}</div>{{end}}
+        <div class="error-title">{{if .Title}}{{.Title}}{{else}}Something went wrong{{end}}</div>
+        {{if .Error}}
+            <div class="error-message">{{.Error}}</div>
+        {{end}}
+        <div class="error-actions">
+            <a class="button" href="/">Return home</a>
+        </div>
+    </section>
+{{end}}

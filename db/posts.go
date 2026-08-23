@@ -2,6 +2,7 @@ package db
 
 import (
 	"database/sql"
+	"fmt"
 
 	"forum/models"
 )
@@ -34,6 +35,13 @@ func InitDB(conn *sql.DB) error {
 			category_id INTEGER NOT NULL,
 			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 		)`,
+		`CREATE TABLE IF NOT EXISTS post_categories (
+			post_id INTEGER NOT NULL,
+			category_id INTEGER NOT NULL,
+			PRIMARY KEY (post_id, category_id),
+			FOREIGN KEY (post_id) REFERENCES posts(id),
+			FOREIGN KEY (category_id) REFERENCES categories(id)
+		)`,
 		`CREATE TABLE IF NOT EXISTS comments (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
 			post_id INTEGER NOT NULL,
@@ -58,6 +66,10 @@ func InitDB(conn *sql.DB) error {
 			UNIQUE(user_id, comment_id)
 		)`,
 		`INSERT OR IGNORE INTO categories (id, name) VALUES (1, 'General')`,
+		// Keep category assignments from databases created before posts supported
+		// more than one category.
+		`INSERT OR IGNORE INTO post_categories (post_id, category_id)
+		 SELECT id, category_id FROM posts WHERE category_id IS NOT NULL`,
 	}
 
 	for _, stmt := range stmts {
@@ -66,6 +78,58 @@ func InitDB(conn *sql.DB) error {
 		}
 	}
 	return nil
+}
+
+// CreatePost creates a post and assigns every supplied category to it.
+func CreatePost(conn *sql.DB, userID int, title, body string, categoryIDs []int) (int, error) {
+	if len(categoryIDs) == 0 {
+		return 0, fmt.Errorf("at least one category is required")
+	}
+
+	tx, err := conn.Begin()
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+
+	seen := make(map[int]struct{}, len(categoryIDs))
+	uniqueIDs := make([]int, 0, len(categoryIDs))
+	for _, categoryID := range categoryIDs {
+		if categoryID <= 0 {
+			return 0, fmt.Errorf("invalid category")
+		}
+		if _, exists := seen[categoryID]; exists {
+			continue
+		}
+		var exists int
+		if err := tx.QueryRow(`SELECT EXISTS(SELECT 1 FROM categories WHERE id = ?)`, categoryID).Scan(&exists); err != nil {
+			return 0, err
+		}
+		if exists == 0 {
+			return 0, fmt.Errorf("invalid category")
+		}
+		seen[categoryID] = struct{}{}
+		uniqueIDs = append(uniqueIDs, categoryID)
+	}
+
+	// category_id remains populated for compatibility with existing databases.
+	res, err := tx.Exec(`INSERT INTO posts (user_id, title, body, category_id) VALUES (?, ?, ?, ?)`, userID, title, body, uniqueIDs[0])
+	if err != nil {
+		return 0, err
+	}
+	postID, err := res.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+	for _, categoryID := range uniqueIDs {
+		if _, err := tx.Exec(`INSERT INTO post_categories (post_id, category_id) VALUES (?, ?)`, postID, categoryID); err != nil {
+			return 0, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	return int(postID), nil
 }
 
 func ListPosts(conn *sql.DB) ([]models.Post, error) {
@@ -106,7 +170,10 @@ SELECT
 FROM posts p
 JOIN users u ON u.user_id = p.user_id
 LEFT JOIN categories c ON c.id = p.category_id
-WHERE p.category_id = ?
+WHERE EXISTS (
+  SELECT 1 FROM post_categories pc
+  WHERE pc.post_id = p.id AND pc.category_id = ?
+)
 ORDER BY p.created_at DESC`, catID)
 }
 
@@ -163,7 +230,35 @@ func queryPosts(conn *sql.DB, query string, args ...any) ([]models.Post, error) 
 		if err := rows.Scan(&p.ID, &p.UserID, &p.Title, &p.Body, &p.CategoryID, &p.CategoryName, &p.Username, &p.CreatedAt, &p.Likes, &p.Dislikes); err != nil {
 			return nil, err
 		}
+		categories, err := postCategories(conn, p.ID)
+		if err != nil {
+			return nil, err
+		}
+		p.Categories = categories
 		posts = append(posts, p)
 	}
 	return posts, rows.Err()
+}
+
+func postCategories(conn *sql.DB, postID int) ([]models.Category, error) {
+	rows, err := conn.Query(`
+SELECT c.id, c.name
+FROM categories c
+JOIN post_categories pc ON pc.category_id = c.id
+WHERE pc.post_id = ?
+ORDER BY c.name`, postID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var categories []models.Category
+	for rows.Next() {
+		var category models.Category
+		if err := rows.Scan(&category.ID, &category.Name); err != nil {
+			return nil, err
+		}
+		categories = append(categories, category)
+	}
+	return categories, rows.Err()
 }

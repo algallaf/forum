@@ -29,6 +29,11 @@ func generateToken() string {
 
 // CreateSession stores a new session and sets the cookie on the response.
 func CreateSession(w http.ResponseWriter, userID int, username string) {
+	for token, data := range sessions {
+		if data.UserID == userID {
+			delete(sessions, token)
+		}
+	}
 	token := generateToken()
 	expires := time.Now().Add(24 * time.Hour)
 

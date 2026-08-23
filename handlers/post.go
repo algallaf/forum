@@ -74,26 +74,26 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		title := r.FormValue("title")
 		body := r.FormValue("body")
-		catID := r.FormValue("category")
+		categoryValues := r.Form["categories"]
 
-		if title == "" || body == "" || catID == "" {
+		if title == "" || body == "" || len(categoryValues) == 0 {
 			http.Error(w, "Missing fields", http.StatusBadRequest)
 			return
 		}
 
-		catInt, err := strconv.Atoi(catID)
-		if err != nil {
-			http.Error(w, "Invalid category", http.StatusBadRequest)
-			return
+		categoryIDs := make([]int, 0, len(categoryValues))
+		for _, categoryValue := range categoryValues {
+			categoryID, err := strconv.Atoi(categoryValue)
+			if err != nil {
+				http.Error(w, "Invalid category", http.StatusBadRequest)
+				return
+			}
+			categoryIDs = append(categoryIDs, categoryID)
 		}
 
-		_, err = dbConn.Exec(`
-			INSERT INTO posts (user_id, title, body, category_id)
-			VALUES (?, ?, ?, ?)
-		`, user.UserID, title, body, catInt)
-
+		_, err = db.CreatePost(dbConn, user.UserID, title, body, categoryIDs)
 		if err != nil {
-			http.Error(w, "Insert error", http.StatusInternalServerError)
+			http.Error(w, "Invalid category", http.StatusBadRequest)
 			return
 		}
 

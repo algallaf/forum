@@ -144,8 +144,8 @@
                         <button type="submit" name="action" value="dislike">👎 {{.Dislikes}}</button>
                     </form>
                 </div>
-                {{if .CategoryName}}
-                <div class="tags"><span>{{.CategoryName}}</span></div>
+                {{if .Categories}}
+                <div class="tags">{{range .Categories}}<span>{{.Name}}</span>{{end}}</div>
                 {{end}}
                 <div class="button-row">
                     <a class="button secondary" href="/post?id={{.ID}}">View post</a>

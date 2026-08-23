@@ -8,12 +8,13 @@
     <label>Body
       <textarea name="body" required></textarea>
     </label>
-    <label>Category
-      <select name="category">
+    <label>Categories
+      <select name="categories" multiple required size="4">
         {{range .Categories}}
           <option value="{{.ID}}">{{.Name}}</option>
         {{end}}
       </select>
+      <small>Hold Ctrl (Windows/Linux) or Command (Mac) to select more than one.</small>
     </label>
     <button type="submit">Create</button>
   </form>

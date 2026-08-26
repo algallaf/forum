@@ -1,11 +1,20 @@
 services:
   forum:
+    # Build using the Dockerfile
     build: .
+
+    # PC port : Container port
     ports:
       - "8080:8080"
+
+    # Database location
     environment:
       - DB_PATH=/data/forum.db
+
+    # Save database data
     volumes:
       - forum_data:/data
+
+# Create the volume
 volumes:
   forum_data:

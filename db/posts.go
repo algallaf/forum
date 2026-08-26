@@ -65,7 +65,14 @@ func InitDB(conn *sql.DB) error {
 			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			UNIQUE(user_id, comment_id)
 		)`,
-		`INSERT OR IGNORE INTO categories (id, name) VALUES (1, 'General')`,
+		`INSERT OR IGNORE INTO categories (id, name) VALUES
+		    (1, 'General'),
+		    (2, 'Technology'),
+		    (3, 'Gaming'),
+		    (4, 'Movies'),
+		    (5, 'Music'),
+		    (6, 'Travel'),
+		    (7, 'Food')`,
 		// Keep category assignments from databases created before posts supported
 		// more than one category.
 		`INSERT OR IGNORE INTO post_categories (post_id, category_id)

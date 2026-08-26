@@ -10,6 +10,23 @@ import (
 	"forum/models"
 )
 
+type categoryOption struct {
+	models.Category
+	Checked bool
+}
+
+func toCategoryOptions(cats []models.Category, selected []int) []categoryOption {
+	selectedSet := make(map[int]bool, len(selected))
+	for _, id := range selected {
+		selectedSet[id] = true
+	}
+	opts := make([]categoryOption, 0, len(cats))
+	for _, c := range cats {
+		opts = append(opts, categoryOption{Category: c, Checked: selectedSet[c.ID]})
+	}
+	return opts
+}
+
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -23,11 +40,12 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	view := r.URL.Query().Get("view")
-	catStr := r.URL.Query().Get("category")
-	selectedCategory := 0
-	if catStr != "" {
-		if v, err := strconv.Atoi(catStr); err == nil {
-			selectedCategory = v
+
+	catStrs := r.URL.Query()["category"]
+	var selectedCategories []int
+	for _, s := range catStrs {
+		if v, err := strconv.Atoi(s); err == nil && v > 0 {
+			selectedCategories = append(selectedCategories, v)
 		}
 	}
 
@@ -50,8 +68,8 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		posts, err = db.PostsLikedByUser(dbConn, user.UserID)
 	default:
-		if selectedCategory > 0 {
-			posts, err = db.PostsByCategory(dbConn, selectedCategory)
+		if len(selectedCategories) > 0 {
+			posts, err = db.PostsByCategory(dbConn, selectedCategories)
 		} else {
 			posts, err = listPosts(0, 0, "")
 		}
@@ -75,21 +93,21 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := struct {
-		Title            string
-		User             *auth.SessionUser
-		Posts            []models.Post
-		View             string
-		SelectedCategory int
-		Categories       []models.Category
-		Error            string
-		Flash            string
+		Title              string
+		User               *auth.SessionUser
+		Posts              []models.Post
+		View               string
+		SelectedCategories []int
+		Categories         []categoryOption
+		Error              string
+		Flash              string
 	}{
-		Title:            "Home",
-		User:             user,
-		Posts:            posts,
-		View:             view,
-		SelectedCategory: selectedCategory,
-		Categories:       cats,
+		Title:              "Home",
+		User:               user,
+		Posts:              posts,
+		View:               view,
+		SelectedCategories: selectedCategories,
+		Categories:         toCategoryOptions(cats, selectedCategories),
 	}
 
 	tmpl, err := template.ParseFiles("templates/base.html", "templates/home.html")

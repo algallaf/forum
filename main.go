@@ -6,7 +6,6 @@ import (
 	"log"
 	"net/http"
 	"os"
-	"github.com/pressly/goose/v3"
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -22,14 +21,6 @@ func main() {
 	}
 	defer db.Close()
 
-
-	// Run goose migrations (creates schema + seed data from migrations/)
-	if err := goose.SetDialect("sqlite3"); err != nil {
-		log.Fatal(err)
-	}
-	if err := goose.Up(db, "migrations"); err != nil {
-		log.Fatal(err)
-	}
 
 	handlers.SetDB(db)
 	if err := handlers.InitDB(); err != nil {

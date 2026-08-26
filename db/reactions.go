@@ -36,12 +36,14 @@ func CommentExists(conn *sql.DB, commentID int) (bool, error) {
 // Requires schema constraint: UNIQUE(user_id, post_id) on post_reactions.
 func SetPostReaction(conn *sql.DB, userID, postID int, value string) error {
 	var existing string
+	//there is previos Reaction?
 	err := conn.QueryRow(
 		`SELECT reaction_type FROM post_reactions WHERE user_id = ? AND post_id = ?`,
 		userID, postID,
 	).Scan(&existing)
 
 	switch {
+		// add post_reactions
 	case err == sql.ErrNoRows:
 		_, err = conn.Exec(
 			`INSERT INTO post_reactions (user_id, post_id, reaction_type) VALUES (?, ?, ?)`,
@@ -59,7 +61,7 @@ func SetPostReaction(conn *sql.DB, userID, postID int, value string) error {
 			userID, postID,
 		)
 		return err
-
+// from like to dislike or like to dislike (change the value)
 	default:
 		_, err = conn.Exec(
 			`UPDATE post_reactions SET reaction_type = ? WHERE user_id = ? AND post_id = ?`,

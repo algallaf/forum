@@ -92,15 +92,16 @@ func CreatePost(conn *sql.DB, userID int, title, body string, categoryIDs []int)
 	if len(categoryIDs) == 0 {
 		return 0, fmt.Errorf("at least one category is required")
 	}
-
+// do all of them or non of them
 	tx, err := conn.Begin()
 	if err != nil {
 		return 0, err
 	}
 	defer tx.Rollback()
-
+// did u write the same category ?
 	seen := make(map[int]struct{}, len(categoryIDs))
 	uniqueIDs := make([]int, 0, len(categoryIDs))
+	
 	for _, categoryID := range categoryIDs {
 		if categoryID <= 0 {
 			return 0, fmt.Errorf("invalid category")

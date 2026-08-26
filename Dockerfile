@@ -17,10 +17,11 @@ FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y ca-certificates libsqlite3-0 && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-
+    
 COPY --from=builder /app/forum .
 COPY --from=builder /app/templates ./templates
-
+COPY --from=builder /app/static ./static
+COPY --from=builder /app/migrations ./migrations
 EXPOSE 8080
 
 CMD ["./forum"]

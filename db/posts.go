@@ -101,7 +101,7 @@ func CreatePost(conn *sql.DB, userID int, title, body string, categoryIDs []int)
 // did u write the same category ?
 	seen := make(map[int]struct{}, len(categoryIDs))
 	uniqueIDs := make([]int, 0, len(categoryIDs))
-	
+
 	for _, categoryID := range categoryIDs {
 		if categoryID <= 0 {
 			return 0, fmt.Errorf("invalid category")

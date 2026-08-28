@@ -1,59 +1,77 @@
 {{define "content"}}
+
 <article class="panel create-post">
-  <h1>Create a post</h1>
-  <form method="post" class="create-post-form">
-    <label>Title
-      <input name="title" placeholder="Title" required>
-    </label>
-    <label>Body
-      <textarea name="body" required></textarea>
-    </label>
 
-    <label>Categories</label>
-<details id="cat-details" style="position:relative; margin-bottom:1rem;">
-  <summary style="
-      cursor:pointer;
-      list-style:none;
-      background:#ffffff;
-      border:1px solid #d1d5db;
-      border-radius:0.5rem;
-      padding:0.6rem 1rem;
-      font-weight:600;
-      color:#1f2937;
-      display:inline-flex;
-      align-items:center;
-      gap:0.5rem;
-      width:fit-content;
-  ">
-      Select categories
-  </summary>
+    <div class="create-post-header">
+        <h1>Create a post</h1>
+        <p>Share something with the community.</p>
+    </div>
 
-  <div style="
-      position:absolute;
-      top:110%;
-      left:0;
-      z-index:10;
-      background:#ffffff;
-      border:1px solid #e5e7eb;
-      border-radius:0.75rem;
-      box-shadow:0 12px 40px rgba(15,23,42,0.12);
-      padding:1rem;
-      min-width:200px;
-      display:flex;
-      flex-direction:column;
-      gap:0.5rem;
-  ">
-      {{range .Categories}}
-      <label style="display:flex; align-items:center; gap:0.5rem; font-weight:normal;">
-          <input type="checkbox" name="categories" value="{{.ID}}" />
-          {{.Name}}
-      </label>
-      {{end}}
-      <button type="button" onclick="document.getElementById('cat-details').removeAttribute('open')" style="margin-top:0.5rem; padding:0.5rem 1rem;">ok</button>
-  </div>
-</details>
+    <form method="post" class="create-post-form">
 
-    <button type="submit">Create</button>
-  </form>
+        <label>
+            Title
+            <input
+                name="title"
+                class="post-title-input"
+                placeholder="Give your post a title"
+                required
+            >
+        </label>
+
+        <label>
+            Body
+            <textarea
+                name="body"
+                placeholder="What's on your mind?"
+                required
+            ></textarea>
+        </label>
+
+        <label class="category-label">
+            Categories
+        </label>
+
+        <details id="cat-details" class="category-select">
+
+            <summary>
+                <span>Select categories</span>
+                <span class="category-arrow">⌄</span>
+            </summary>
+
+            <div class="category-menu">
+
+                {{range .Categories}}
+
+                <label class="category-option">
+                    <input
+                        type="checkbox"
+                        name="categories"
+                        value="{{.ID}}"
+                    />
+                    <span>{{.Name}}</span>
+                </label>
+
+                {{end}}
+
+                <button
+                    type="button"
+                    class="category-done"
+                    onclick="document.getElementById('cat-details').removeAttribute('open')"
+                >
+                    Done
+                </button>
+
+            </div>
+
+        </details>
+
+        <button type="submit" class="create-post-button">
+            Create post
+        </button>
+
+    </form>
+
 </article>
+
 {{end}}

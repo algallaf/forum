@@ -37,7 +37,7 @@ func AddCommentHandler(w http.ResponseWriter, r *http.Request) {
 	`, postID, user.UserID, body)
 
 	if err != nil {
-		http.Error(w, "DB error", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "DB error")
 		return
 	}
 

@@ -15,7 +15,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 
 	// Allow only POST
 	if r.Method != http.MethodPost {
-		http.Error(w, "invalid method", http.StatusMethodNotAllowed)
+		RenderErrorPage(w, r, http.StatusMethodNotAllowed, http.StatusText(http.StatusMethodNotAllowed), "invalid method")
 		return
 	}
 
@@ -32,7 +32,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	// Find user by email
 	user, err := models.GetUserByEmail(dbConn, email)
 	if err != nil {
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "internal server error")
 		return
 	}
 

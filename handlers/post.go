@@ -27,7 +27,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
 		rows, err := dbConn.Query("SELECT id, name FROM categories")
 		if err != nil {
-			http.Error(w, "DB error", http.StatusInternalServerError)
+			RenderErrorPage(w, r, http.StatusInternalServerError, "Database error", "Could not load categories.")
 			return
 		}
 		defer rows.Close()
@@ -38,13 +38,14 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 			var c models.Category
 
 			if err := rows.Scan(&c.ID, &c.Name); err != nil {
+				RenderErrorPage(w, r, http.StatusInternalServerError, "Database error", "Could not read category data.")
 			}
 
 			cats = append(cats, c)
 		}
 
 		if err := rows.Err(); err != nil {
-			http.Error(w, "DB error", http.StatusInternalServerError)
+			RenderErrorPage(w, r, http.StatusInternalServerError, "Database error", "Could not load categories.")
 			return
 		}
 
@@ -62,11 +63,11 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 		t, err := template.ParseFiles("templates/base.html", "templates/create_post.html")
 		if err != nil {
-			http.Error(w, "could not load template", http.StatusInternalServerError)
+			RenderErrorPage(w, r, http.StatusInternalServerError, "Template error", "Could not load create post template.")
 			return
 		}
 		if err := t.ExecuteTemplate(w, "base", data); err != nil {
-			http.Error(w, "could not render page", http.StatusInternalServerError)
+			RenderErrorPage(w, r, http.StatusInternalServerError, "Template error", "Could not render create post page.")
 		}
 		return
 	}
@@ -77,7 +78,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		categoryValues := r.Form["categories"]
 
 		if title == "" || body == "" || len(categoryValues) == 0 {
-			http.Error(w, "Missing fields", http.StatusBadRequest)
+			RenderErrorPage(w, r, http.StatusBadRequest, "Missing fields", "Please provide a title, body, and at least one category.")
 			return
 		}
 
@@ -85,7 +86,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		for _, categoryValue := range categoryValues {
 			categoryID, err := strconv.Atoi(categoryValue)
 			if err != nil {
-				http.Error(w, "Invalid category", http.StatusBadRequest)
+				RenderErrorPage(w, r, http.StatusBadRequest,"Invalid category", "One of the selected categories is invalid.")
 				return
 			}
 			categoryIDs = append(categoryIDs, categoryID)
@@ -93,7 +94,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 		_, err = db.CreatePost(dbConn, user.UserID, title, body, categoryIDs)
 		if err != nil {
-			http.Error(w, "Invalid category", http.StatusBadRequest)
+			RenderErrorPage(w, r, http.StatusBadRequest, "Could not create post", "There was a problem creating your post. Please try again.")
 			return
 		}
 
@@ -177,7 +178,7 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 			&c.Likes,
 			&c.Dislikes,
 		); err != nil {
-			http.Error(w, "DB error", http.StatusInternalServerError)
+			RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "DB error")
 			return
 		}
 

@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"net/http"
 	"path/filepath"
+	"strings"
 )
 
 type authPageData struct {
@@ -37,11 +38,11 @@ func renderAuthPage(w http.ResponseWriter, r *http.Request, mode string, data au
 
 	tmpl, err := template.ParseFiles(baseFile, templateFile)
 	if err != nil {
-		http.Error(w, "could not load auth page: "+err.Error(), http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "could not load auth page: "+err.Error())
 		return
 	}
 	if err := tmpl.ExecuteTemplate(w, "base", data); err != nil {
-		http.Error(w, "could not render auth page: "+err.Error(), http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "could not render auth page: "+err.Error())
 	}
 }
 
@@ -52,20 +53,24 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if r.Method != http.MethodPost {
-		http.Error(w, "invalid method", http.StatusMethodNotAllowed)
+		RenderErrorPage(w, r, http.StatusMethodNotAllowed, http.StatusText(http.StatusMethodNotAllowed), "invalid method")
 		return
 	}
 
-	email := r.FormValue("email")
+	email := strings.TrimSpace(strings.ToLower(r.FormValue("email")))
 	username := r.FormValue("username")
 	password := r.FormValue("password")
 	if email == "" || username == "" || len(username) < 4 || len(password) < 8 {
 		renderAuthPage(w, r, "register", authPageData{Email: email, Username: username, Error: "Email, username, and password are required"})
 		return
 	}
+	if err := auth.ValidatePassword(password); err != nil {
+		renderAuthPage(w, r, "register", authPageData{Email: email, Username: username, Error: "Password does not meet the requirements"})
+		return
+	}
 	existing, err := models.GetUserByEmail(dbConn, email)
 	if err != nil {
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "internal server error")
 		return
 	}
 	if existing != nil {
@@ -75,7 +80,7 @@ func Register(w http.ResponseWriter, r *http.Request) {
 
 	existing, err = models.GetUserByUsername(dbConn, username)
 	if err != nil {
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "internal server error")
 		return
 	}
 	if existing != nil {
@@ -85,7 +90,7 @@ func Register(w http.ResponseWriter, r *http.Request) {
 
 	hash, err := auth.HashPassword(password)
 	if err != nil {
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "internal server error")
 		return
 	}
 

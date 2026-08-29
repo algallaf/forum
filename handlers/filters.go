@@ -21,7 +21,7 @@ func CategoryFilterHandler(conn *sql.DB, tmpl *template.Template, user *auth.Ses
 		for _, part := range strings.Split(idStr, ",") {
 			id, err := strconv.Atoi(strings.TrimSpace(part))
 			if err != nil {
-				http.Error(w, "invalid category id", http.StatusBadRequest)
+				RenderErrorPage(w, r, http.StatusBadRequest, http.StatusText(http.StatusBadRequest), "invalid category id")
 				return
 			}
 			catIDs = append(catIDs, id)
@@ -29,7 +29,7 @@ func CategoryFilterHandler(conn *sql.DB, tmpl *template.Template, user *auth.Ses
 
 		posts, err := db.PostsByCategory(conn, catIDs)
 		if err != nil {
-			http.Error(w, "internal server error", http.StatusInternalServerError)
+			RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "internal server error")
 			return
 		}
 
@@ -63,7 +63,7 @@ func CategoryFilterHandler(conn *sql.DB, tmpl *template.Template, user *auth.Ses
 			Categories:         toCategoryOptions(cats, catIDs),
 		}
 
-		render(w, tmpl, data)
+		render(w, r, tmpl, data)
 	}
 }
 
@@ -76,7 +76,7 @@ func MyPostsHandler(w http.ResponseWriter, r *http.Request, user *auth.SessionUs
 
 	posts, err := db.PostsByUser(dbConn, user.UserID)
 	if err != nil {
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "internal server error")
 		return
 	}
 
@@ -113,12 +113,12 @@ func MyPostsHandler(w http.ResponseWriter, r *http.Request, user *auth.SessionUs
 
 	tmpl, err := template.ParseFiles("templates/base.html", "templates/home.html")
 	if err != nil {
-		http.Error(w, "could not load template", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "could not load template")
 		return
 	}
 
 	if err := tmpl.ExecuteTemplate(w, "base", data); err != nil {
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "internal server error")
 	}
 }
 
@@ -131,7 +131,7 @@ func LikedPostsHandler(w http.ResponseWriter, r *http.Request, user *auth.Sessio
 
 	posts, err := db.PostsLikedByUser(dbConn, user.UserID)
 	if err != nil {
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "internal server error")
 		return
 	}
 
@@ -168,18 +168,18 @@ func LikedPostsHandler(w http.ResponseWriter, r *http.Request, user *auth.Sessio
 
 	tmpl, err := template.ParseFiles("templates/base.html", "templates/home.html")
 	if err != nil {
-		http.Error(w, "could not load template", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "could not load template")
 		return
 	}
 
 	if err := tmpl.ExecuteTemplate(w, "base", data); err != nil {
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "internal server error")
 	}
 }
 
-func render(w http.ResponseWriter, tmpl *template.Template, data interface{}) {
+func render(w http.ResponseWriter, r *http.Request, tmpl *template.Template, data interface{}) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := tmpl.ExecuteTemplate(w, "base", data); err != nil {
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		RenderErrorPage(w, r, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError), "internal server error")
 	}
 }

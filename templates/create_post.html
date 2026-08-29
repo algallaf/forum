@@ -1,22 +1,77 @@
 {{define "content"}}
+
 <article class="panel create-post">
-  <h1>Create a post</h1>
-  <form method="post" class="create-post-form">
-    <label>Title
-      <input name="title" placeholder="Title" required>
-    </label>
-    <label>Body
-      <textarea name="body" required></textarea>
-    </label>
-    <label>Categories
-      <select name="categories" multiple required size="4">
-        {{range .Categories}}
-          <option value="{{.ID}}">{{.Name}}</option>
-        {{end}}
-      </select>
-      <small>Hold Ctrl (Windows/Linux) or Command (Mac) to select more than one.</small>
-    </label>
-    <button type="submit">Create</button>
-  </form>
+
+    <div class="create-post-header">
+        <h1>Create a post</h1>
+        <p>Share something with the community.</p>
+    </div>
+
+    <form method="post" class="create-post-form">
+
+        <label>
+            Title
+            <input
+                name="title"
+                class="post-title-input"
+                placeholder="Give your post a title"
+                required
+            >
+        </label>
+
+        <label>
+            Body
+            <textarea
+                name="body"
+                placeholder="What's on your mind?"
+                required
+            ></textarea>
+        </label>
+
+        <label class="category-label">
+            Categories
+        </label>
+
+        <details id="cat-details" class="category-select">
+
+            <summary>
+                <span>Select categories</span>
+                <span class="category-arrow">⌄</span>
+            </summary>
+
+            <div class="category-menu">
+
+                {{range .Categories}}
+
+                <label class="category-option">
+                    <input
+                        type="checkbox"
+                        name="categories"
+                        value="{{.ID}}"
+                    />
+                    <span>{{.Name}}</span>
+                </label>
+
+                {{end}}
+
+                <button
+                    type="button"
+                    class="category-done"
+                    onclick="document.getElementById('cat-details').removeAttribute('open')"
+                >
+                    Done
+                </button>
+
+            </div>
+
+        </details>
+
+        <button type="submit" class="create-post-button">
+            Create post
+        </button>
+
+    </form>
+
 </article>
+
 {{end}}

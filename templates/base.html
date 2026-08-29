@@ -1,44 +1,74 @@
 {{define "base"}}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{if .Title}}{{.Title}} — {{end}}Forum</title>
+
+    <title>
+        {{if .Title}}{{.Title}} — {{end}}Forum
+    </title>
+
     <link rel="stylesheet" href="/static/styles.css" />
 </head>
+
 <body>
-    <div class="layout">
-        <header class="site-header">
-            <div class="brand">
-                <a href="/">Forum</a>
+
+<div class="layout">
+
+    <header class="site-header">
+
+        <div class="brand">
+            <a href="/">Forum</a>
+        </div>
+
+        <nav>
+
+            <a href="/">Home</a>
+
+            {{if .User}}
+
+                <a href="/post/new">New post</a>
+                <a href="/?view=mine">My posts</a>
+                <a href="/?view=liked">Liked posts</a>
+                <a href="/logout">Logout</a>
+
+            {{else}}
+
+                <a href="/login">Login</a>
+                <a href="/register">Register</a>
+
+            {{end}}
+
+        </nav>
+
+    </header>
+
+    <main>
+
+        {{if .Flash}}
+            <div class="flash success">
+                {{.Flash}}
             </div>
-            <nav>
-                <a href="/">Home</a>
-                {{if .User}}
-                    <a href="/post/new">New post</a>
-                    <a href="/?view=mine">My posts</a>
-                    <a href="/?view=liked">Liked posts</a>
-                    <a href="/logout">Logout</a>
-                {{else}}
-                    <a href="/login">Login</a>
-                    <a href="/register">Register</a>
-                {{end}}
-            </nav>
-        </header>
-        <main>
-            {{if .Flash}}
-                <div class="flash success">{{.Flash}}</div>
-            {{end}}
-            {{if .Error}}
-                <div class="flash error">{{.Error}}</div>
-            {{end}}
-            {{template "content" .}}
-        </main>
-        <footer>
-            <p>Simple SQLite forum with categories, likes, comments and sessions.</p>
-        </footer>
-    </div>
+        {{end}}
+
+        {{if .Error}}
+            <div class="flash error">
+                {{.Error}}
+            </div>
+        {{end}}
+
+        {{template "content" .}}
+
+    </main>
+
+    <footer>
+        <p>Simple SQLite forum with categories, likes, comments and sessions.</p>
+    </footer>
+
+</div>
+
 </body>
 </html>
 {{end}}

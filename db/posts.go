@@ -3,6 +3,7 @@ package db
 import (
 	"database/sql"
 	"fmt"
+	"strings"
 
 	"forum/models"
 )
@@ -162,27 +163,42 @@ LEFT JOIN categories c ON c.id = p.category_id
 ORDER BY p.created_at DESC`)
 }
 
-func PostsByCategory(conn *sql.DB, catID int) ([]models.Post, error) {
-	return queryPosts(conn, `
+// PostsByCategory returns every post tagged with ALL of the given category
+// IDs (an "AND" match: selecting Movies + Technology only shows posts that
+// have both). Passing no IDs returns every post.
+func PostsByCategory(conn *sql.DB, catIDs []int) ([]models.Post, error) {
+	if len(catIDs) == 0 {
+		return ListPosts(conn)
+	}
+
+	placeholders := make([]string, len(catIDs))
+	args := make([]interface{}, len(catIDs))
+	for i, id := range catIDs {
+		placeholders[i] = "?"
+		args[i] = id
+	}
+	// HAVING COUNT(...) = N needs the count of selected categories too.
+	args = append(args, len(catIDs))
+
+	query := fmt.Sprintf(`
 SELECT
-  p.id,
-  p.user_id,
-  p.title,
-  p.body,
-  p.category_id,
-  COALESCE(c.name, '') AS category_name,
-  u.username,
-  p.created_at,
+  p.id, p.user_id, p.title, p.body, p.category_id,
+  COALESCE(c.name, '') AS category_name, u.username, p.created_at,
   COALESCE((SELECT COUNT(*) FROM post_reactions pr WHERE pr.post_id = p.id AND pr.reaction_type = 'like'), 0) AS likes,
   COALESCE((SELECT COUNT(*) FROM post_reactions pr WHERE pr.post_id = p.id AND pr.reaction_type = 'dislike'), 0) AS dislikes
 FROM posts p
 JOIN users u ON u.user_id = p.user_id
 LEFT JOIN categories c ON c.id = p.category_id
-WHERE EXISTS (
-  SELECT 1 FROM post_categories pc
-  WHERE pc.post_id = p.id AND pc.category_id = ?
+WHERE p.id IN (
+  SELECT pc.post_id
+  FROM post_categories pc
+  WHERE pc.category_id IN (%s)
+  GROUP BY pc.post_id
+  HAVING COUNT(DISTINCT pc.category_id) = ?
 )
-ORDER BY p.created_at DESC`, catID)
+ORDER BY p.created_at DESC`, strings.Join(placeholders, ","))
+
+	return queryPosts(conn, query, args...)
 }
 
 func PostsByUser(conn *sql.DB, userID int) ([]models.Post, error) {

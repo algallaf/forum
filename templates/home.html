@@ -117,19 +117,66 @@
     </section>
 
     <div class="content">
-        <div class="filters" style="margin-bottom:1rem; display:flex; gap:1rem; align-items:center;">
-            <form method="get" action="/" style="display:flex; gap:0.5rem; align-items:center;">
-                <label for="category-select">Category:</label>
-                <select id="category-select" name="category" onchange="this.form.submit()">
-                    <option value="0" {{if eq $.SelectedCategory 0}}selected{{end}}>All</option>
-                    {{range .Categories}}
-                    <option value="{{.ID}}" {{if eq .ID $.SelectedCategory}}selected{{end}}>{{.Name}}</option>
-                    {{end}}
-                </select>
-                <input type="hidden" name="view" value="{{.View}}" />
-            </form>
-        </div>
-        {{if .Posts}}
+        <div class="filters" style="margin-bottom:1rem;">
+    <form method="get" action="/" style="display:flex; align-items:flex-start; gap:1rem;">
+        <details style="position:relative;">
+            <summary style="
+                cursor:pointer;
+                list-style:none;
+                background:#ffffff;
+                border:1px solid #d1d5db;
+                border-radius:0.5rem;
+                padding:0.6rem 1rem;
+                font-weight:600;
+                color:#1f2937;
+                display:inline-flex;
+                align-items:center;
+                gap:0.5rem;
+            ">
+                Categories
+                {{if .SelectedCategories}}
+                <span style="
+                    background:#2563eb;
+                    color:#fff;
+                    border-radius:9999px;
+                    font-size:0.75rem;
+                    padding:0.1rem 0.5rem;
+                ">{{len .SelectedCategories}}</span>
+                {{end}}
+            </summary>
+
+            <div style="
+                position:absolute;
+                top:110%;
+                left:0;
+                z-index:10;
+                background:#ffffff;
+                border:1px solid #e5e7eb;
+                border-radius:0.75rem;
+                box-shadow:0 12px 40px rgba(15,23,42,0.12);
+                padding:1rem;
+                min-width:200px;
+                display:flex;
+                flex-direction:column;
+                gap:0.5rem;
+            ">
+                {{range .Categories}}
+                <label style="display:flex; align-items:center; gap:0.5rem; font-weight:normal;">
+                    <input type="checkbox" name="category" value="{{.ID}}" {{if .Checked}}checked{{end}} />
+                    {{.Name}}
+                </label>
+                {{end}}
+                <button type="submit" class="button secondary" style="margin-top:0.5rem; padding:0.5rem 1rem;">Filter</button>
+            </div>
+        </details>
+
+        <input type="hidden" name="view" value="{{.View}}" />
+
+        {{if .SelectedCategories}}
+        <a href="/?view={{.View}}" style="align-self:center;">Clear</a>
+        {{end}}
+    </form>
+</div>        {{if .Posts}}
         <section class="posts-list">
             {{range .Posts}}
             <article class="post-card">

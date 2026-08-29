@@ -40,9 +40,9 @@ func main() {
 	mux.HandleFunc("/vote", handlers.VoteHandler)
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	srv := http.Server{
-		Addr:    ":8080",
+		Addr:    ":9080",
 		Handler: mux,
 	}
-	log.Println("listening on :8080")
+	log.Println("listening on :9080")
 	srv.ListenAndServe()
 }

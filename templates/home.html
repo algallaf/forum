@@ -1,215 +1,85 @@
 {{define "content"}}
-    <style>
-        body {
-            margin: 0;
-            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            background: #f3f6fb;
-            color: #1f2937;
-        }
-        .hero {
-            padding: 4rem 2rem;
-            text-align: center;
-            background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
-            color: #ffffff;
-        }
-        .hero h1 {
-            margin: 0;
-            font-size: clamp(2.5rem, 4vw, 4rem);
-            line-height: 1.05;
-        }
-        .hero p {
-            margin: 1rem auto 0;
-            max-width: 35rem;
-            font-size: 1.05rem;
-            color: rgba(255,255,255,0.85);
-        }
-        .content {
-            padding: 3rem 1.5rem;
-            max-width: 72rem;
-            margin: 0 auto;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1.5rem;
-            margin-top: 2rem;
-        }
-        .card {
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 1rem;
-            padding: 1.75rem;
-            box-shadow: 0 24px 80px rgba(15, 23, 42, 0.06);
-        }
-        .card h2 {
-            margin-top: 0;
-            margin-bottom: 0.75rem;
-            font-size: 1.2rem;
-        }
-        .card p {
-            margin: 0;
-            line-height: 1.7;
-            color: #4b5563;
-        }
-        .button-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-top: 2rem;
-            justify-content: center;
-        }
-        .button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0.95rem 1.5rem;
-            border-radius: 9999px;
-            text-decoration: none;
-            font-weight: 600;
-            color: #ffffff;
-            background: #2563eb;
-            transition: transform 0.2s ease, background 0.2s ease;
-        }
-        .button.secondary {
-            background: #475569;
-        }
-        .button:hover {
-            transform: translateY(-1px);
-            background: #1d4ed8;
-        }
-        .features {
-            display: grid;
-            gap: 1.5rem;
-            margin-top: 3rem;
-        }
-        .feature {
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 1rem;
-            padding: 1.5rem;
-        }
-        .feature h3 {
-            margin: 0 0 0.75rem;
-            font-size: 1.1rem;
-        }
-        .feature p {
-            margin: 0;
-            color: #4b5563;
-            line-height: 1.7;
-        }
-    </style>
-    <section class="hero">
-        {{if .User}}
-            <h1>Welcome back, {{.User.Username}}!</h1>
-            <p>Browse recent discussions or create a new post in your favorite category.</p>
-            <div class="button-row">
-                <a class="button" href="/post/new">Create post</a>
-                <a class="button secondary" href="/logout">Logout</a>
+
+<section class="hero">
+    {{if .User}}
+        <h1>Welcome back, {{.User.Username}}!</h1>
+        <p>Browse recent discussions or create a new post in your favorite category.</p>
+        <div class="button-row">
+            <a class="button" href="/post/new">Create post</a>
+            <a class="button secondary" href="/logout">Logout</a>
+        </div>
+    {{else}}
+        <h1>Build community conversations with categories, comments, and reactions.</h1>
+        <p>Discover posts, share your ideas, like or dislike content, and follow the topics that matter most in this lightweight forum.</p>
+        <div class="button-row">
+            <a class="button" href="/register">Create account</a>
+            <a class="button secondary" href="/login">Login</a>
+        </div>
+    {{end}}
+</section>
+
+<div class="content">
+    <div class="filters" style="margin-bottom:1rem;">
+        <form method="get" action="/" style="display:flex; align-items:flex-start; gap:1rem;">
+            <details class="category-filter">
+                <summary class="category-filter-summary">
+                    Categories
+                    {{if .SelectedCategories}}
+                    <span class="category-filter-badge">{{len .SelectedCategories}}</span>
+                    {{end}}
+                </summary>
+                <div class="category-filter-dropdown">
+                    {{range .Categories}}
+                    <label class="category-filter-option">
+                        <input type="checkbox" name="category" value="{{.ID}}" {{if .Checked}}checked{{end}} />
+                        {{.Name}}
+                    </label>
+                    {{end}}
+                    <button type="submit" class="button secondary category-filter-submit">Filter</button>
+                </div>
+            </details>
+            <input type="hidden" name="view" value="{{.View}}" />
+            {{if .SelectedCategories}}
+            <a href="/?view={{.View}}" class="category-filter-clear">Clear</a>
+            {{end}}
+        </form>
+    </div>
+
+    {{if .Posts}}
+    <section class="posts-list">
+        {{range .Posts}}
+        <article class="post-card">
+            <h2><a href="/post?id={{.ID}}">{{.Title}}</a></h2>
+            <div class="meta">by {{.Username}} · {{.CreatedAt.Format "Jan 2, 2006"}}</div>
+            <p>{{.Body}}</p>
+            <div class="reactions">
+                <form method="post" action="/vote" class="inline-form">
+                    <input type="hidden" name="target" value="post" />
+                    <input type="hidden" name="id" value="{{.ID}}" />
+                    <button type="submit" name="action" value="like">👍 {{.Likes}}</button>
+                    <button type="submit" name="action" value="dislike">👎 {{.Dislikes}}</button>
+                </form>
             </div>
-        {{else}}
-            <h1>Build community conversations with categories, comments, and reactions.</h1>
-            <p>Discover posts, share your ideas, like or dislike content, and follow the topics that matter most in this lightweight forum.</p>
+            {{if .Categories}}
+            <div class="tags">{{range .Categories}}<span>{{.Name}}</span>{{end}}</div>
+            {{end}}
             <div class="button-row">
-                <a class="button" href="/register">Create account</a>
-                <a class="button secondary" href="/login">Login</a>
+                <a class="button secondary" href="/post?id={{.ID}}">View post</a>
             </div>
+        </article>
         {{end}}
     </section>
-
-    <div class="content">
-        <div class="filters" style="margin-bottom:1rem;">
-    <form method="get" action="/" style="display:flex; align-items:flex-start; gap:1rem;">
-        <details style="position:relative;">
-            <summary style="
-                cursor:pointer;
-                list-style:none;
-                background:#ffffff;
-                border:1px solid #d1d5db;
-                border-radius:0.5rem;
-                padding:0.6rem 1rem;
-                font-weight:600;
-                color:#1f2937;
-                display:inline-flex;
-                align-items:center;
-                gap:0.5rem;
-            ">
-                Categories
-                {{if .SelectedCategories}}
-                <span style="
-                    background:#2563eb;
-                    color:#fff;
-                    border-radius:9999px;
-                    font-size:0.75rem;
-                    padding:0.1rem 0.5rem;
-                ">{{len .SelectedCategories}}</span>
-                {{end}}
-            </summary>
-
-            <div style="
-                position:absolute;
-                top:110%;
-                left:0;
-                z-index:10;
-                background:#ffffff;
-                border:1px solid #e5e7eb;
-                border-radius:0.75rem;
-                box-shadow:0 12px 40px rgba(15,23,42,0.12);
-                padding:1rem;
-                min-width:200px;
-                display:flex;
-                flex-direction:column;
-                gap:0.5rem;
-            ">
-                {{range .Categories}}
-                <label style="display:flex; align-items:center; gap:0.5rem; font-weight:normal;">
-                    <input type="checkbox" name="category" value="{{.ID}}" {{if .Checked}}checked{{end}} />
-                    {{.Name}}
-                </label>
-                {{end}}
-                <button type="submit" class="button secondary" style="margin-top:0.5rem; padding:0.5rem 1rem;">Filter</button>
-            </div>
-        </details>
-
-        <input type="hidden" name="view" value="{{.View}}" />
-
-        {{if .SelectedCategories}}
-        <a href="/?view={{.View}}" style="align-self:center;">Clear</a>
-        {{end}}
-    </form>
-</div>        {{if .Posts}}
-        <section class="posts-list">
-            {{range .Posts}}
-            <article class="post-card">
-                <h2><a href="/post?id={{.ID}}">{{.Title}}</a></h2>
-                <div class="meta">by {{.Username}} · {{.CreatedAt.Format "Jan 2, 2006"}}</div>
-                <p>{{.Body}}</p>
-                <div class="reactions">
-                    <form method="post" action="/vote" class="inline-form">
-                        <input type="hidden" name="target" value="post" />
-                        <input type="hidden" name="id" value="{{.ID}}" />
-                        <button type="submit" name="action" value="like">👍 {{.Likes}}</button>
-                        <button type="submit" name="action" value="dislike">👎 {{.Dislikes}}</button>
-                    </form>
-                </div>
-                {{if .Categories}}
-                <div class="tags">{{range .Categories}}<span>{{.Name}}</span>{{end}}</div>
-                {{end}}
-                <div class="button-row">
-                    <a class="button secondary" href="/post?id={{.ID}}">View post</a>
-                </div>
-            </article>
-            {{end}}
-        </section>
+    {{else}}
+    <div class="empty-state">
+        <h2>No posts yet</h2>
+        <p>There are no posts to show right now.</p>
+        {{if .User}}
+        <p><a href="/post/new">Create the first post</a> and start the discussion.</p>
         {{else}}
-        <div class="empty-state">
-            <h2>No posts yet</h2>
-            <p>There are no posts to show right now.</p>
-            {{if .User}}
-            <p><a href="/post/new">Create the first post</a> and start the discussion.</p>
-            {{else}}
-            <p><a href="/register">Register</a> or <a href="/login">login</a> to add posts.</p>
-            {{end}}
-        </div>
+        <p><a href="/register">Register</a> or <a href="/login">login</a> to add posts.</p>
         {{end}}
     </div>
+    {{end}}
+</div>
+
 {{end}}

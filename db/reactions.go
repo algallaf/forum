@@ -43,7 +43,7 @@ func SetPostReaction(conn *sql.DB, userID, postID int, value string) error {
 	).Scan(&existing)
 
 	switch {
-		// add post_reactions
+		// HAVE NO REACTION BEFORE > ADD ONE
 	case err == sql.ErrNoRows:
 		_, err = conn.Exec(
 			`INSERT INTO post_reactions (user_id, post_id, reaction_type) VALUES (?, ?, ?)`,
